@@ -75,6 +75,27 @@ export function loadChamber(run, index, keepRunTotals = false) {
     });
   }
 
+  // Sluice currents: one-way water that shoves the cartographer along a
+  // corridor. They change which route is cheap, so they are placed on
+  // straight runs from the second chamber on.
+  const currents = [];
+  if (index > 0) {
+    const candidates = rng.shuffle(openCells(maze).filter((cell) => {
+      return !taken.has(key(cell.x, cell.y))
+        && (fromStart.get(key(cell.x, cell.y)) || 0) >= 8;
+    }));
+    for (const cell of candidates) {
+      if (currents.length >= 5 + index * 2) break;
+      const dirs = [
+        { x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 },
+      ].filter((d) => isOpen(maze, cell.x + d.x, cell.y + d.y) && isOpen(maze, cell.x + d.x * 2, cell.y + d.y * 2));
+      if (!dirs.length) continue;
+      if (currents.some((c) => Math.abs(c.x - cell.x) + Math.abs(c.y - cell.y) < 5)) continue;
+      currents.push({ ...cell, dir: rng.pick(dirs) });
+      taken.add(key(cell.x, cell.y));
+    }
+  }
+
   run.chamberIndex = index;
   run.chamber = {
     spec,
@@ -84,6 +105,7 @@ export function loadChamber(run, index, keepRunTotals = false) {
     keyCell,
     hasKey: false,
     gateOpen: false,
+    currents,
     coins: scatter(spec.coins, 5).map((cell) => ({ ...cell, taken: false })),
     flasks: scatter(spec.flasks, 7).map((cell) => ({ ...cell, taken: false })),
     hounds,
@@ -323,6 +345,14 @@ export function stepRun(run, input, dt) {
     player.moving = moveActor(run, player, input.x, input.y, dt, RULES.playerSpeed);
   } else if (player.route.length) {
     player.moving = followRoute(run, player, dt, RULES.playerSpeed);
+  }
+  // A sluice current under the boots shoves along its corridor, route or
+  // no route: crossing one against the flow is slow, riding it is free.
+  const current = chamber.currents.find((c) => c.x === player.cell.x && c.y === player.cell.y);
+  if (current) {
+    moveActor(run, player, current.dir.x, current.dir.y, dt, 1.7);
+    player.moving = true;
+    if (run.toastTime <= 0) say(run, 'A sluice current takes your boots.', 1.6);
   }
   if (player.moving) player.phase += dt * 10;
 

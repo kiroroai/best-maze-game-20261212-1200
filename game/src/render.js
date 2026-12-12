@@ -160,6 +160,20 @@ function drawGate(ctx, px, py, cell, hasKey, time) {
   ctx.beginPath();
   ctx.ellipse(px + cell / 2, py + cell * 0.3, cell * 0.42, cell * 0.3, 0, 0, Math.PI * 2);
   ctx.fill();
+  // A shaft of daylight over the gate, so the way out reads at a glance
+  // even across a dark chamber.
+  const shaft = ctx.createLinearGradient(0, py - cell * 1.5, 0, py + cell);
+  shaft.addColorStop(0, 'rgba(255,217,138,0)');
+  shaft.addColorStop(1, `rgba(255,217,138,${hasKey ? 0.5 : 0.3})`);
+  ctx.fillStyle = shaft;
+  ctx.beginPath();
+  ctx.moveTo(px + cell * 0.32, py - cell * 1.5);
+  ctx.lineTo(px + cell * 0.68, py - cell * 1.5);
+  ctx.lineTo(px + cell * 0.92, py + cell);
+  ctx.lineTo(px + cell * 0.08, py + cell);
+  ctx.closePath();
+  ctx.fill();
+  text(ctx, 'gate', px + cell / 2, py - cell * 0.28, Math.max(13, cell * 0.42), P.amberSoft, 'center', '700', 'Verdana, sans-serif');
   ctx.strokeStyle = '#22282a';
   ctx.lineWidth = Math.max(2, cell * 0.07);
   for (let i = 0; i < 4; i += 1) {
@@ -367,6 +381,27 @@ function drawMaze(ctx, run, time, hoverCell) {
     }
   }
 
+  // Sluice currents: foam chevrons drifting the way the water shoves.
+  ctx.strokeStyle = 'rgba(191,232,216,0.9)';
+  ctx.lineWidth = Math.max(2, geo.cell * 0.07);
+  ctx.lineCap = 'round';
+  for (const current of chamber.currents) {
+    if (!chamber.explored.has(key(current.x, current.y))) continue;
+    const cx = geo.x + (current.x + 0.5) * geo.cell;
+    const cy = geo.y + (current.y + 0.5) * geo.cell;
+    const drift = ((time * 0.9 + current.x * 0.37) % 1 - 0.5) * geo.cell * 0.4;
+    const tipX = cx + current.dir.x * (geo.cell * 0.22 + drift);
+    const tipY = cy + current.dir.y * (geo.cell * 0.22 + drift);
+    const back = geo.cell * 0.2;
+    const side = geo.cell * 0.16;
+    ctx.beginPath();
+    ctx.moveTo(tipX - current.dir.x * back - current.dir.y * side, tipY - current.dir.y * back - current.dir.x * side);
+    ctx.lineTo(tipX, tipY);
+    ctx.lineTo(tipX - current.dir.x * back + current.dir.y * side, tipY - current.dir.y * back + current.dir.x * side);
+    ctx.stroke();
+  }
+  ctx.lineCap = 'butt';
+
   const exitPx = geo.x + chamber.exit.x * geo.cell;
   const exitPy = geo.y + chamber.exit.y * geo.cell;
   if (chamber.explored.has(key(chamber.exit.x, chamber.exit.y))) {
@@ -498,6 +533,7 @@ function drawMapPanel(ctx, run) {
     ['tide coin +50', P.shell],
     ['lamp oil flask', P.flask],
     ['mire hound: costs oil', '#232a26'],
+    ['sluice current pushes you', '#bfe8d8'],
   ];
   for (const [label, color] of legend) {
     ctx.fillStyle = color;
@@ -507,10 +543,10 @@ function drawMapPanel(ctx, run) {
     ctx.strokeStyle = 'rgba(74,58,34,0.6)';
     ctx.lineWidth = 1;
     ctx.stroke();
-    text(ctx, label, PANEL.x + 54, y, 17, P.parchmentInk, 'left', '400', 'Verdana, sans-serif');
-    y += 22;
+    text(ctx, label, PANEL.x + 54, y, 16.5, P.parchmentInk, 'left', '400', 'Verdana, sans-serif');
+    y += 20;
   }
-  y += 4;
+  y += 2;
   for (const line of CONTROLS_TEXT) {
     text(ctx, line, PANEL.x + 24, y, 15, 'rgba(74,58,34,0.85)', 'left', '400', 'Verdana, sans-serif');
     y += 19;

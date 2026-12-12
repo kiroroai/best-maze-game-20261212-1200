@@ -10,7 +10,8 @@ A maze game about mapping a flooded cistern by lantern light, entered in
 Three chambers, each a bigger seeded maze. Find the brass key, open the
 sluice gate marked in amber, and keep the lantern fed: the oil is your
 clock, every step is counted, and from the second chamber a mire hound
-hunts the corridors. Explored passages ink themselves onto the parchment
+hunts the corridors, and sluice currents shove you along theirs. Explored
+passages ink themselves onto the parchment
 map panel as you wade. Tide coins raise your score, lamp-oil flasks buy
 time, and chalk marks pin the junctions you mean to revisit.
 

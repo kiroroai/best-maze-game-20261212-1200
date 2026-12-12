@@ -60,6 +60,8 @@ export function stageShot(name) {
 
   if (name === 'vault') {
     loadChamber(run, 2);
+    const coin = run.chamber.coins[0];
+    if (coin) walkRoute(run, coin);
     walkPartway(run, run.chamber.keyCell, 0.55);
     toggleChalk(run, run.chamber.player.cell);
     const flask = run.chamber.flasks[0];
