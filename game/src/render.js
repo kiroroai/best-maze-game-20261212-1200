@@ -83,7 +83,7 @@ function drawHedge(ctx, px, py, cell, cx, cy, season) {
   // Leafy blobs: three overlapping crowns per cell, placed by cell hash
   // so the hedge never shimmers between frames.
   const blobs = [
-    [0.3, 0.34, 0.34], [0.68, 0.3, 0.3], [0.5, 0.66, 0.38], [0.22, 0.72, 0.26], [0.8, 0.7, 0.27],
+    [0.3, 0.34, 0.31], [0.68, 0.3, 0.28], [0.5, 0.66, 0.34], [0.22, 0.72, 0.24], [0.8, 0.7, 0.25],
   ];
   blobs.forEach(([bx, by, br], i) => {
     const jx = (cellHash(cx, cy, 30 + i) - 0.5) * cell * 0.14;
@@ -98,6 +98,15 @@ function drawHedge(ctx, px, py, cell, cx, cy, season) {
   ctx.beginPath();
   ctx.arc(px + cell * 0.5, py + cell * 0.52, cell * 0.42, Math.PI * 0.15, Math.PI * 0.85);
   ctx.stroke();
+  // Dark leaf speckles so crowns read as foliage, not billiard balls.
+  ctx.fillStyle = season.hedgeDeep;
+  for (let i = 0; i < 4; i += 1) {
+    const lx = px + cell * (0.14 + cellHash(cx, cy, 70 + i) * 0.72);
+    const ly = py + cell * (0.14 + cellHash(cx, cy, 74 + i) * 0.72);
+    ctx.beginPath();
+    ctx.ellipse(lx, ly, cell * 0.07, cell * 0.04, cellHash(cx, cy, 78 + i) * 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
   // Fruit in the hedge: red apples, lemons or persimmons by season.
   if (cellHash(cx, cy, 51) > 0.55) {
     const fx = px + cell * (0.22 + cellHash(cx, cy, 52) * 0.56);
@@ -409,7 +418,7 @@ function drawPickups(ctx, run, geo, time) {
     ctx.strokeStyle = P.brass;
     ctx.lineWidth = 3;
     ctx.stroke();
-    drawKeyIcon(ctx, p.x - geo.cell * 0.24, p.y - geo.cell * 0.2, geo.cell / 30, P.brass);
+    drawKeyIcon(ctx, p.x - geo.cell * 0.24, p.y - geo.cell * 0.2, geo.cell / 30, '#9a6508');
   }
   for (const mark of chamber.ribbons) {
     const p = at(mark);
@@ -528,7 +537,7 @@ function drawPlayer(ctx, run, geo, time) {
   ctx.fill();
   // Key in hand once found, held high on the free side.
   if (run.chamber.hasKey) {
-    drawKeyIcon(ctx, x - f * s * 0.46, y - s * 0.34 - bob, s / 34, P.brass);
+    drawKeyIcon(ctx, x - f * s * 0.42, y - s * 0.3 - bob, s / 46, '#9a6508');
   }
 }
 
@@ -708,9 +717,9 @@ function drawMapPanel(ctx, run) {
   ctx.lineWidth = 3;
   ctx.stroke();
 
-  text(ctx, 'Orchard map', PANEL.x + 22, PANEL.y + 30, 26, P.ink, 'left', '700');
+  text(ctx, 'Orchard map', PANEL.x + 22, PANEL.y + 30, 23, P.ink, 'left', '700');
   const mapped = Math.round((chamber.explored.size / (maze.cols * maze.rows)) * 100);
-  text(ctx, `${mapped}% mapped`, PANEL.x + PANEL.w - 22, PANEL.y + 30, 27, P.redDark, 'right', '700', FONT_BODY);
+  text(ctx, `${mapped}% mapped`, PANEL.x + PANEL.w - 22, PANEL.y + 30, 24, P.redDark, 'right', '700', FONT_BODY);
   // Fill bar under the title: the map filling up is the progress.
   ctx.fillStyle = P.creamDark;
   roundRect(ctx, PANEL.x + 22, PANEL.y + 50, PANEL.w - 44, 12, 6);
@@ -721,7 +730,7 @@ function drawMapPanel(ctx, run) {
     ctx.fill();
   }
 
-  const mapBox = { x: PANEL.x + 22, y: PANEL.y + 74, w: PANEL.w - 44, h: 252 };
+  const mapBox = { x: PANEL.x + 22, y: PANEL.y + 74, w: PANEL.w - 44, h: 218 };
   const cell = Math.min(mapBox.w / maze.cols, mapBox.h / maze.rows);
   const ox = mapBox.x + (mapBox.w - cell * maze.cols) / 2;
   const oy = mapBox.y + (mapBox.h - cell * maze.rows) / 2;
@@ -757,7 +766,7 @@ function drawMapPanel(ctx, run) {
     ctx.strokeStyle = P.brass;
     ctx.lineWidth = 2;
     ctx.stroke();
-    drawKeyIcon(ctx, kx - 8, ky - 7, 0.62, P.brass);
+    drawKeyIcon(ctx, kx - 8, ky - 7, 0.62, '#9a6508');
   }
   for (const mark of chamber.ribbons) {
     drawRibbonIcon(ctx, ox + (mark.x + 0.5) * cell, oy + (mark.y + 0.5) * cell, 9);
@@ -783,13 +792,13 @@ function drawMapPanel(ctx, run) {
   ctx.lineWidth = 2.6;
   ctx.stroke();
 
-  let y = PANEL.y + 348;
+  let y = PANEL.y + 314;
   const objective = chamber.hasKey
-    ? 'Key in hand. Reach the EXIT gate.'
-    : 'Find the brass key, then the EXIT gate.';
+    ? 'Key in hand. Reach the EXIT.'
+    : 'Find the brass key, then EXIT.';
   text(ctx, 'Objective', PANEL.x + 22, y, 16, P.muted, 'left', '700', FONT_BODY);
-  text(ctx, objective, PANEL.x + 22, y + 26, 19.5, P.ink, 'left', '700');
-  y += 58;
+  text(ctx, objective, PANEL.x + 22, y + 25, 19, P.ink, 'left', '700');
+  y += 54;
   const legend = [
     ['EXIT gate', (x, yy) => {
       ctx.fillStyle = P.red;
@@ -804,17 +813,31 @@ function drawMapPanel(ctx, run) {
     ['fox: bumps daylight away', (x, yy) => {
       ctx.fillStyle = P.fox;
       ctx.beginPath();
-      ctx.ellipse(x, yy + 2, 14, 8, 0, 0, Math.PI * 2);
+      ctx.ellipse(x - 14, yy - 5, 8, 4.5, -0.7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.ellipse(x - 19, yy - 9, 4, 2.6, -0.7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = P.fox;
+      ctx.beginPath();
+      ctx.ellipse(x - 2, yy + 3, 12, 7, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.beginPath();
-      ctx.moveTo(x + 8, yy - 8);
-      ctx.lineTo(x + 12, yy - 15);
-      ctx.lineTo(x + 15, yy - 6);
+      ctx.arc(x + 11, yy - 3, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(x + 6, yy - 8);
+      ctx.lineTo(x + 8, yy - 16);
+      ctx.lineTo(x + 12, yy - 9);
       ctx.closePath();
       ctx.fill();
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.ellipse(x - 13, yy - 4, 6, 4, -0.6, 0, Math.PI * 2);
+      ctx.moveTo(x + 12, yy - 1);
+      ctx.lineTo(x + 20, yy + 2);
+      ctx.lineTo(x + 11, yy + 4);
+      ctx.closePath();
       ctx.fill();
     }],
     ['wind gust pushes you', (x, yy) => {
@@ -835,12 +858,12 @@ function drawMapPanel(ctx, run) {
   for (const [label, drawIcon] of legend) {
     drawIcon(PANEL.x + 38, y);
     text(ctx, label, PANEL.x + 66, y, 16.5, P.ink, 'left', '400', FONT_BODY);
-    y += 24;
+    y += 23;
   }
-  y += 4;
+  y += 6;
   for (const line of CONTROLS_TEXT) {
-    text(ctx, line, PANEL.x + 22, y, 14.5, P.muted, 'left', '400', FONT_BODY);
-    y += 19;
+    text(ctx, line, PANEL.x + 22, y, 14, P.muted, 'left', '400', FONT_BODY);
+    y += 18;
   }
 }
 
@@ -886,8 +909,8 @@ function drawTopBar(ctx, run, muted) {
     ctx.lineTo(1058 + Math.cos(a) * 17, 41 + Math.sin(a) * 17);
     ctx.stroke();
   }
-  drawKeyIcon(ctx, 1092, 26, 0.95, run.chamber.hasKey ? P.brassLight : 'rgba(207,227,200,0.35)');
-  if (run.chamber.shears > 0) drawShearsIcon(ctx, 1136, 36, 26);
+  drawKeyIcon(ctx, 1086, 26, 0.9, run.chamber.hasKey ? P.brassLight : 'rgba(207,227,200,0.35)');
+  if (run.chamber.shears > 0) drawShearsIcon(ctx, 1128, 36, 22);
 
   for (const button of buttonRects(run)) {
     if (button.id !== 'pause' && button.id !== 'mute') continue;
@@ -972,9 +995,9 @@ function drawOverlay(ctx, run) {
     text(ctx, 'Out of daylight, map half drawn.', cx, panel.y + 130, 21, P.ink, 'center');
     text(ctx, `Time ${formatTime(run.time)}   Steps ${run.steps}   Score ${run.score}`, cx, panel.y + 184, 22, P.ink, 'center', '700', FONT_BODY);
   } else if (run.screen === 'won') {
-    drawAppleIcon(ctx, cx - 150, panel.y + 62, 26);
-    drawAppleIcon(ctx, cx + 150, panel.y + 62, 26);
-    text(ctx, 'Out the orchard gate', cx, panel.y + 64, 44, P.ink, 'center', '700');
+    drawAppleIcon(ctx, cx - 210, panel.y + 60, 17);
+    drawAppleIcon(ctx, cx + 210, panel.y + 60, 17);
+    text(ctx, 'Out the orchard gate', cx, panel.y + 64, 42, P.ink, 'center', '700');
     text(ctx, finalGrade(run), cx, panel.y + 116, 25, P.redDark, 'center', '700');
     const rows = [
       ['Time', formatTime(run.time)],

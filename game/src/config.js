@@ -28,17 +28,17 @@ export const SEASONS = [
   {
     hedge: '#2e7d32', hedgeDeep: '#1b4d22', hedgeLight: '#57a75a',
     path: '#f7e8c3', pathAlt: '#f1dcab', fruit: '#d63a2f', flower: '#ffffff',
-    mist: 'rgba(255,250,230,0.62)',
+    mist: 'rgba(255,250,230,0.45)',
   },
   {
     hedge: '#6f8f1f', hedgeDeep: '#44550f', hedgeLight: '#a9b93a',
     path: '#fbeec0', pathAlt: '#f4dd96', fruit: '#ffd60a', flower: '#ffb703',
-    mist: 'rgba(255,248,214,0.60)',
+    mist: 'rgba(255,248,214,0.43)',
   },
   {
     hedge: '#b85c1e', hedgeDeep: '#7a3410', hedgeLight: '#e08a2e',
     path: '#f6dfba', pathAlt: '#ecc894', fruit: '#c1272d', flower: '#e86a17',
-    mist: 'rgba(255,240,220,0.58)',
+    mist: 'rgba(255,240,220,0.40)',
   },
 ];
 

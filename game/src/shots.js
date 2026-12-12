@@ -56,7 +56,9 @@ export function stageShot(name) {
     const jar = run.chamber.sunJars[0];
     if (jar && !jar.taken) walkRoute(run, jar);
     walkPartway(run, run.chamber.exit, 0.55);
-    toggleRibbon(run, run.chamber.player.cell);
+    // Ribbon on the path ahead, where the keeper will see it, not underfoot.
+    const ahead = findRoute(run.chamber.maze, run.chamber.player.cell, run.chamber.exit);
+    toggleRibbon(run, ahead && ahead[3] ? ahead[3] : run.chamber.player.cell);
     run.chamber.player.invulnerable = 0;
     say(run, 'Key in hand. A fox has your scent.', 99);
     return run;
