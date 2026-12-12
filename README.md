@@ -1,29 +1,33 @@
-# Silt & Lantern
+# Orchard Gate
 
 [![make.fun bounty](https://make.fun/badge/best-maze-game-20261212-1200.svg)](https://make.fun/bounty/best-maze-game-20261212-1200)
 [![rank](https://make.fun/badge/best-maze-game-20261212-1200/kiroroai/best-maze-game-20261212-1200/rank.svg)](https://make.fun/bounty/best-maze-game-20261212-1200)
 [![reward](https://make.fun/badge/best-maze-game-20261212-1200/kiroroai/best-maze-game-20261212-1200/reward.svg)](https://make.fun/bounty/best-maze-game-20261212-1200)
 
-A maze game about mapping a flooded cistern by lantern light, entered in
+A hedge maze game in full daylight, entered in
 [make.fun's best maze game bounty](https://make.fun/bounty/best-maze-game-20261212-1200).
 
-Three chambers, each a bigger seeded maze. Find the brass key, open the
-sluice gate marked in amber, and keep the lantern fed: the oil is your
-clock, every step is counted, and from the second chamber a mire hound
-hunts the corridors, and sluice currents shove you along theirs. Explored
-passages ink themselves onto the parchment
-map panel as you wade. Tide coins raise your score, lamp-oil flasks buy
-time, and chalk marks pin the junctions you mean to revisit.
+Three orchards, each a bigger seeded maze and a different season: spring
+green, honey yellow noon, then autumn orange. You are the keeper in the
+red cap, basket on your arm. Find the brass key where the detour hurts
+most, open the white EXIT gate, and gather apples along the way. The
+daylight is your clock, every step is counted, and from the second
+orchard a fox patrols the paths while wind gusts shove you off route.
+Explored paths fill in on the orchard map as you walk. Sun jars buy
+daylight, red ribbons mark the junctions you mean to revisit, and one
+pair of hedge shears per orchard snips a single gap through a hedge
+wall, a shortcut the fox can use too.
 
 ## Play
 
 Serve the `game/` folder with any static file server and open `index.html`
 in a desktop browser. No network requests, no build step.
 
-- WASD or arrow keys: wade
-- Click a mapped corridor: walk there by the shortest route
-- Right-click or C: drop or lift a chalk mark
-- P: pause, M: sound, R: retry the chamber
+- WASD or arrow keys: walk the paths
+- Click a mapped path: walk there by the shortest route
+- Right-click or C: tie or untie a red ribbon
+- X: snip the hedge ahead (needs the shears)
+- P: pause, M: sound, R: retry the orchard
 
 ## Layout
 

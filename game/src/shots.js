@@ -1,15 +1,15 @@
 // Screenshot staging. Each scene drives the real rules with a fixed clock:
-// the cartographer walks actual routes, picks up the actual key, and the
-// map inks itself exactly as it does in play. Nothing is faked on canvas.
-import { createRun, startRun, loadChamber, stepRun, say, toggleChalk } from './world.js';
+// the keeper walks actual routes, picks up the actual key and shears, and
+// the map fills itself exactly as it does in play. Nothing is faked.
+import { createRun, startRun, loadChamber, stepRun, say, toggleRibbon } from './world.js';
 import { findRoute } from './maze.js';
 
 const DT = 1 / 60;
 const IDLE = { x: 0, y: 0 };
 
 function walkRoute(run, target, maxSeconds = 90) {
-  // A hound hit clears the player's route, exactly as in play, so staging
-  // simply asks for the route again until the cartographer arrives.
+  // A fox bump clears the keeper's route, exactly as in play, so staging
+  // simply asks for the route again until the keeper arrives.
   const chamberIndex = run.chamberIndex;
   for (let attempt = 0; attempt < 8; attempt += 1) {
     if (run.screen !== 'playing' || run.chamberIndex !== chamberIndex) return;
@@ -39,44 +39,49 @@ export function stageShot(name) {
   startRun(run);
 
   if (name === 'start') {
+    // Spring rows, early: map part filled, key glinting, gate marked.
     walkPartway(run, run.chamber.keyCell, 0.45);
-    say(run, 'Find the brass key. The gate is marked in amber.', 99);
+    say(run, 'Find the brass key. The white gate is marked EXIT.', 99);
     return run;
   }
 
   if (name === 'cover') {
+    // Honey noon mid-run: apples gathered, shears in hand, key taken,
+    // fox on the paths, map well filled, EXIT gate in frame.
     loadChamber(run, 1);
-    const coin = run.chamber.coins[0];
-    if (coin) walkRoute(run, coin);
+    const apple = run.chamber.apples[0];
+    if (apple) walkRoute(run, apple);
+    if (run.chamber.shearsCell) walkRoute(run, run.chamber.shearsCell);
     walkRoute(run, run.chamber.keyCell);
-    const flask = run.chamber.flasks[0];
-    if (flask && !flask.taken) walkRoute(run, flask);
-    walkPartway(run, run.chamber.exit, 0.8);
-    toggleChalk(run, run.chamber.player.cell);
+    const jar = run.chamber.sunJars[0];
+    if (jar && !jar.taken) walkRoute(run, jar);
+    walkPartway(run, run.chamber.exit, 0.55);
+    toggleRibbon(run, run.chamber.player.cell);
     run.chamber.player.invulnerable = 0;
-    say(run, 'Key in hand. The hound has your scent.', 99);
+    say(run, 'Key in hand. A fox has your scent.', 99);
     return run;
   }
 
-  if (name === 'vault') {
+  if (name === 'autumn') {
+    // Autumn rows: two foxes, ribbons tied, wind gusts on the paths.
     loadChamber(run, 2);
-    const coin = run.chamber.coins[0];
-    if (coin) walkRoute(run, coin);
+    const apple = run.chamber.apples[0];
+    if (apple) walkRoute(run, apple);
     walkPartway(run, run.chamber.keyCell, 0.55);
-    toggleChalk(run, run.chamber.player.cell);
-    const flask = run.chamber.flasks[0];
-    if (flask) walkRoute(run, flask);
+    toggleRibbon(run, run.chamber.player.cell);
+    const jar = run.chamber.sunJars[0];
+    if (jar) walkRoute(run, jar);
     walkPartway(run, run.chamber.keyCell, 0.5);
-    toggleChalk(run, run.chamber.player.cell);
+    toggleRibbon(run, run.chamber.player.cell);
     run.chamber.player.invulnerable = 0;
-    say(run, 'Two hounds in the vault. Mind the oil.', 99);
+    say(run, 'Two foxes in the autumn rows. Mind the daylight.', 99);
     return run;
   }
 
   if (name === 'win') {
     for (let chamber = 0; chamber < 3; chamber += 1) {
-      const coin = run.chamber.coins[1];
-      if (coin) walkRoute(run, coin);
+      const apple = run.chamber.apples[1];
+      if (apple) walkRoute(run, apple);
       walkRoute(run, run.chamber.keyCell);
       walkRoute(run, run.chamber.exit);
       if (run.screen !== 'playing') break;
@@ -84,7 +89,7 @@ export function stageShot(name) {
     return run;
   }
 
-  // Default: the title over a fresh chamber.
+  // Default: the title over a fresh orchard.
   run.screen = 'title';
   return run;
 }

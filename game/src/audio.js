@@ -1,5 +1,5 @@
-// Synthesized sound: water, brass and a hound, all from oscillators and
-// filtered noise. No audio files ride along with the game.
+// Synthesized sound: leaf rustle, brass, birdsong-ish chimes and a fox
+// yip, all from oscillators and filtered noise. No audio files.
 export function createAudio() {
   let ctx = null;
   let muted = false;
@@ -30,7 +30,7 @@ export function createAudio() {
     osc.stop(start + seconds + 0.02);
   }
 
-  function splash(seconds = 0.09, gain = 0.05, delay = 0) {
+  function rustle(seconds = 0.09, gain = 0.05, delay = 0) {
     const ac = ensure();
     if (!ac || muted) return;
     const start = ac.currentTime + delay;
@@ -42,7 +42,7 @@ export function createAudio() {
     source.buffer = buffer;
     const filter = ac.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.value = 900;
+    filter.frequency.value = 2400;
     const amp = ac.createGain();
     amp.gain.value = gain;
     source.connect(filter).connect(amp).connect(ac.destination);
@@ -64,9 +64,9 @@ export function createAudio() {
       if (muted) return;
       switch (event) {
         case 'step':
-          splash(0.07, 0.028);
+          rustle(0.07, 0.028);
           break;
-        case 'coin':
+        case 'apple':
           tone(1320, 0.12, 'triangle', 0.06);
           tone(1760, 0.16, 'triangle', 0.05, null, 0.05);
           break;
@@ -75,21 +75,25 @@ export function createAudio() {
           tone(1174, 0.2, 'triangle', 0.07, null, 0.09);
           tone(1568, 0.3, 'sine', 0.06, null, 0.18);
           break;
-        case 'flask':
-          splash(0.16, 0.07);
+        case 'sunJar':
+          rustle(0.16, 0.07);
           tone(520, 0.22, 'sine', 0.05, 780, 0.05);
+          break;
+        case 'shears':
+          tone(2400, 0.06, 'square', 0.03, 1400);
+          rustle(0.18, 0.08, 0.04);
           break;
         case 'locked':
           tone(196, 0.16, 'square', 0.035);
           tone(147, 0.2, 'square', 0.03, null, 0.1);
           break;
         case 'gate':
-          tone(98, 0.7, 'sawtooth', 0.045, 65);
-          splash(0.5, 0.08, 0.1);
+          tone(392, 0.5, 'triangle', 0.06, 784);
+          rustle(0.5, 0.08, 0.1);
           break;
-        case 'houndHit':
-          tone(220, 0.3, 'sawtooth', 0.07, 110);
-          splash(0.22, 0.09);
+        case 'foxHit':
+          tone(880, 0.18, 'sawtooth', 0.05, 440);
+          rustle(0.22, 0.09);
           break;
         case 'chamber':
           tone(659, 0.25, 'triangle', 0.06);
@@ -100,7 +104,7 @@ export function createAudio() {
           break;
         case 'won':
           [523, 659, 784, 1046].forEach((freq, i) => tone(freq, 0.45, 'triangle', 0.07, null, i * 0.16));
-          splash(0.6, 0.05, 0.5);
+          rustle(0.6, 0.05, 0.5);
           break;
         default:
           break;

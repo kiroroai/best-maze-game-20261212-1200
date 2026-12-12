@@ -1,5 +1,5 @@
-// Seeded randomness: the same seed always floods the same cistern, which
-// keeps screenshot staging honest and lets a player retry a known chamber.
+// Seeded randomness: the same seed always grows the same orchard, which
+// keeps screenshot staging honest and lets a player retry a known maze.
 export function makeRng(seed) {
   let state = (seed >>> 0) || 1;
   const next = () => {

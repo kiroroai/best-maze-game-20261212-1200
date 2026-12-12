@@ -1,5 +1,5 @@
-// Maze generation and route finding. A chamber is a grid of wall (1) and
-// corridor (0) cells carved by a recursive backtracker, then braided a
+// Maze generation and route finding. An orchard is a grid of hedge (1)
+// and path (0) cells carved by a recursive backtracker, then braided a
 // little so a wrong turn can loop back instead of always dead-ending.
 import { makeRng } from './random.js';
 
@@ -33,7 +33,7 @@ export function generateMaze(cols, rows, seed, braid) {
     grid[next.y][next.x] = 0;
     stack.push({ x: next.x, y: next.y });
   }
-  // Braiding: knock through a few walls between two corridors so the hound
+  // Braiding: knock through a few hedges between two paths so the fox
   // and the player both get alternate routes, not one forced line.
   for (let y = 1; y < rows - 1; y += 1) {
     for (let x = 1; x < cols - 1; x += 1) {
