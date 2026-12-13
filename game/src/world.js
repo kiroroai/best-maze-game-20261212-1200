@@ -1,6 +1,9 @@
 // Run state and rules: three chambers, the lantern oil clock, the brass
 // key, the EXIT gate, tide coins, chalk marks, the sluice crank, sluice
-// currents and the mire hounds. Rendering reads this state only.
+// currents and the mire hounds. Clearing a chamber earns its seal, a
+// fresh-trail streak rewards corridors never walked before, and sluice
+// pressure rises and falls on a fixed cycle, changing how hard the
+// currents shove. Rendering reads this state only.
 import { CHAMBERS, RULES } from './config.js';
 import {
   generateMaze, isOpen, distancesFrom, findRoute, openCells, deadEnds, farthestCell, key,
@@ -15,6 +18,9 @@ export function createRun(seed = 20261212) {
     steps: 0,
     score: 0,
     coinsTaken: 0,
+    seals: [false, false, false], // one per chamber, earned at its EXIT
+    bestStreak: 0,
+    finalOil: null, // oil left in the lantern when the last gate opened
     toast: null,
     toastTime: 0,
     chamber: null,
@@ -116,6 +122,9 @@ export function loadChamber(run, index, keepRunTotals = false) {
     crank: 0,
     hounds,
     explored: new Set(),
+    visited: new Set([key(start.x, start.y)]), // cells actually stood in
+    trail: [{ ...start }], // the walked route, inked on the map
+    streak: 0, // consecutive steps into never-visited corridors
     chalkMarks: [],
     oil: RULES.oilMax,
     chamberTime: 0,
@@ -139,6 +148,9 @@ export function startRun(run) {
   run.steps = 0;
   run.score = 0;
   run.coinsTaken = 0;
+  run.seals = [false, false, false];
+  run.bestStreak = 0;
+  run.finalOil = null;
   loadChamber(run, 0);
   run.screen = 'playing';
   say(run, 'Find the brass key. The gate is marked EXIT.');
@@ -341,7 +353,16 @@ function collectAt(run, events) {
   }
 }
 
+// Sluice pressure on a fixed 22 second cycle, 0 slack to 1 surging.
+// Currents shove harder as it rises, so the gauge is a timing tool:
+// cross against the flow while it is low, ride it while it is high.
+export function sluicePressure(run) {
+  return 0.5 + 0.5 * Math.sin(run.chamber.chamberTime * (Math.PI * 2 / 22) - 1.2);
+}
+
 function clearChamber(run, events) {
+  run.seals[run.chamberIndex] = true;
+  run.finalOil = run.chamber.oil;
   const par = RULES.parSeconds[run.chamberIndex];
   const timeBonus = Math.max(0, Math.round((par - run.chamber.chamberTime) * 4));
   const oilBonus = Math.round(run.chamber.oil * 2);
@@ -395,7 +416,7 @@ export function stepRun(run, input, dt) {
   // route: crossing against the flow is slow, riding it is free.
   const current = chamber.currents.find((c) => c.x === player.cell.x && c.y === player.cell.y);
   if (current) {
-    moveActor(run, player, current.dir.x, current.dir.y, dt, 1.7);
+    moveActor(run, player, current.dir.x, current.dir.y, dt, 1.05 + sluicePressure(run) * 1.7);
     player.moving = true;
     if (run.toastTime <= 0) say(run, 'The sluice current takes your boots.', 1.6);
   }
@@ -405,6 +426,22 @@ export function stepRun(run, input, dt) {
   if (player.cell.x !== beforeCell.x || player.cell.y !== beforeCell.y) {
     run.steps += 1;
     chamber.chamberSteps += 1;
+    chamber.trail.push({ ...player.cell });
+    // Fresh trail: stepping into a corridor never stood in this chamber
+    // builds the streak, backtracking over your own route breaks it.
+    // Every 20 fresh steps in a row pays 25 score.
+    const cellKey = key(player.cell.x, player.cell.y);
+    if (!chamber.visited.has(cellKey)) {
+      chamber.visited.add(cellKey);
+      chamber.streak += 1;
+      run.bestStreak = Math.max(run.bestStreak, chamber.streak);
+      if (chamber.streak % 20 === 0) {
+        run.score += 25;
+        events.push('streak');
+      }
+    } else {
+      chamber.streak = 0;
+    }
     events.push('step');
   }
   revealAround(run);
@@ -435,4 +472,13 @@ export function finalGrade(run) {
   if (run.time <= totalPar) return 'Steady keeper';
   if (run.time <= totalPar * 1.35) return 'Scratched but thorough';
   return 'Out into daylight, eventually';
+}
+
+// The same verdict as a single letter for the wax seal on the win card.
+export function gradeLetter(run) {
+  const totalPar = RULES.parSeconds.reduce((a, b) => a + b, 0);
+  if (run.time <= totalPar * 0.8 && run.coinsTaken >= 18) return 'S';
+  if (run.time <= totalPar) return 'A';
+  if (run.time <= totalPar * 1.35) return 'B';
+  return 'C';
 }

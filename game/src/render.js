@@ -8,7 +8,7 @@
 import { PALETTE as P, DEPTHS, VIEW, CONTROLS_TEXT, RULES } from './config.js';
 import { cellHash } from './random.js';
 import { key } from './maze.js';
-import { formatTime, finalGrade } from './world.js';
+import { formatTime, finalGrade, gradeLetter, sluicePressure } from './world.js';
 
 const TOP_BAR = 66;
 const MAZE_BOX = { x: 18, y: 80, w: 880, h: 622 };
@@ -443,11 +443,19 @@ function drawPlayer(ctx, run, geo, time) {
   if (player.invulnerable > 0 && Math.floor(time * 14) % 2 === 0 && run.screen === 'playing') return;
   const x = geo.x + player.x * geo.cell;
   const y = geo.y + player.y * geo.cell;
-  const s = geo.cell * 1.92;
+  // The keeper stands nearly two and a half corridors tall: the one
+  // figure every screenshot must find in under a second.
+  const s = geo.cell * 2.38;
   const f = player.facing;
   const bob = REDUCED ? 0 : (player.moving ? Math.abs(Math.sin(player.phase)) * s * 0.045 : Math.sin(time * 2) * 1.2);
   const swing = player.moving && !REDUCED ? Math.sin(player.phase) * s * 0.08 : 0;
-  // Ripple rings where the boots stand in the flood.
+  // Ripple rings where the boots stand in the flood, plus a warm ring
+  // of lantern light on the water so the keeper's ground is unmistakable.
+  ctx.strokeStyle = 'rgba(255,190,80,0.75)';
+  ctx.lineWidth = Math.max(2.4, s * 0.035);
+  ctx.beginPath();
+  ctx.ellipse(x, y + s * 0.44, s * 0.44, s * 0.135, 0, 0, Math.PI * 2);
+  ctx.stroke();
   ctx.strokeStyle = 'rgba(220,245,240,0.55)';
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -476,8 +484,13 @@ function drawPlayer(ctx, run, geo, time) {
   ctx.quadraticCurveTo(x, y + s * 0.3 - bob, x - s * 0.27, y + s * 0.2 - bob);
   ctx.closePath();
   ctx.fill();
+  // Pale outline first, dark edge inside it: the silhouette holds on
+  // lit sandstone and on dark stone at contact-sheet size.
+  ctx.strokeStyle = '#f3e5c3';
+  ctx.lineWidth = Math.max(3, s * 0.05);
+  ctx.stroke();
   ctx.strokeStyle = '#0a1e22';
-  ctx.lineWidth = Math.max(2, s * 0.04);
+  ctx.lineWidth = Math.max(1.6, s * 0.028);
   ctx.stroke();
   ctx.strokeStyle = 'rgba(255,210,122,0.5)';
   ctx.lineWidth = Math.max(1.4, s * 0.025);
@@ -500,7 +513,7 @@ function drawPlayer(ctx, run, geo, time) {
   ctx.closePath();
   ctx.fill();
   // Arm reaching to the lantern on the facing side.
-  const lx = x + f * s * 0.46;
+  const lx = x + f * s * 0.5;
   const ly = y - s * 0.02 - bob;
   ctx.strokeStyle = '#173d42';
   ctx.lineWidth = s * 0.11;
@@ -516,7 +529,7 @@ function drawPlayer(ctx, run, geo, time) {
   ctx.lineTo(x - f * s * 0.36, y + s * 0.04 - bob - swing * 0.6);
   ctx.stroke();
   ctx.lineCap = 'butt';
-  drawLanternIcon(ctx, lx, ly, s * 0.38);
+  drawLanternIcon(ctx, lx, ly, s * 0.46);
   // Head inside the hood.
   ctx.fillStyle = '#f2c094';
   ctx.beginPath();
@@ -543,14 +556,15 @@ function drawPlayer(ctx, run, geo, time) {
   ctx.stroke();
   // Key in the free hand once found, held high.
   if (run.chamber.hasKey) {
-    drawKeyIcon(ctx, x - f * s * 0.52, y - s * 0.3 - bob, s / 68, P.brassLight);
+    drawKeyIcon(ctx, x - f * s * 0.48, y - s * 0.28 - bob, s / 88, P.brassLight);
   }
 }
 
 function drawHound(ctx, hound, geo, time) {
   const x = geo.x + hound.x * geo.cell;
   const y = geo.y + hound.y * geo.cell;
-  const s = geo.cell * 1.82;
+  // Nearly as tall as the keeper: a threat you spot before it spots you.
+  const s = geo.cell * 2.16;
   const f = hound.facing;
   ctx.strokeStyle = 'rgba(220,245,240,0.4)';
   ctx.lineWidth = 2;
@@ -612,6 +626,13 @@ function drawHound(ctx, hound, geo, time) {
   ctx.strokeStyle = P.houndSheen;
   ctx.lineWidth = Math.max(1.8, s * 0.035);
   ctx.stroke();
+  // Red collar: the one warning colour on the hound, matching its eyes.
+  ctx.strokeStyle = P.red;
+  ctx.lineWidth = Math.max(3.4, s * 0.06);
+  ctx.beginPath();
+  ctx.moveTo(hx - f * s * 0.2, hy - s * 0.14);
+  ctx.lineTo(hx - f * s * 0.12, hy + s * 0.2);
+  ctx.stroke();
   ctx.fillStyle = P.hound;
   ctx.beginPath();
   ctx.moveTo(hx + f * s * 0.08, hy - s * 0.04);
@@ -636,15 +657,21 @@ function drawHound(ctx, hound, geo, time) {
   ctx.fill();
   ctx.fillStyle = P.red;
   ctx.beginPath();
-  ctx.arc(hx + f * s * 0.1, hy - s * 0.06, s * 0.042, 0, Math.PI * 2);
+  ctx.arc(hx + f * s * 0.1, hy - s * 0.06, s * 0.058, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,0.9)';
   ctx.beginPath();
-  ctx.arc(hx + f * s * 0.115, hy - s * 0.075, s * 0.014, 0, Math.PI * 2);
+  ctx.arc(hx + f * s * 0.118, hy - s * 0.08, s * 0.018, 0, Math.PI * 2);
   ctx.fill();
   if (hound.hunting) {
-    text(ctx, '!', hx, hy - s * 0.66 + (REDUCED ? 0 : Math.sin(time * 6) * 2),
-      s * 0.44, P.red, 'center', '700', FONT_BODY);
+    const markY = hy - s * 0.72 + (REDUCED ? 0 : Math.sin(time * 6) * 2);
+    ctx.font = `700 ${s * 0.52}px ${FONT_BODY}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = Math.max(3, s * 0.07);
+    ctx.strokeText('!', hx, markY);
+    text(ctx, '!', hx, markY, s * 0.52, P.red, 'center', '700', FONT_BODY);
   }
 }
 
@@ -754,6 +781,25 @@ function drawMaze(ctx, run, time, hoverCell) {
   return geo;
 }
 
+// One chamber seal: a wax disc stamped with the chamber numeral, filled
+// amber once that chamber's EXIT has been opened, hollow until then.
+function drawSeal(ctx, x, y, r, numeral, earned) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = earned ? P.amber : 'rgba(11,34,38,0.08)';
+  ctx.fill();
+  ctx.strokeStyle = earned ? P.amberDeep : 'rgba(11,34,38,0.45)';
+  ctx.lineWidth = 2.4;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(x, y, r * 0.72, 0, Math.PI * 2);
+  ctx.strokeStyle = earned ? 'rgba(138,90,20,0.8)' : 'rgba(11,34,38,0.3)';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  text(ctx, numeral, x, y + 1, r * 0.92, earned ? P.ink : 'rgba(11,34,38,0.45)',
+    'center', '700');
+}
+
 function drawMapPanel(ctx, run) {
   const { chamber } = run;
   const { maze } = chamber;
@@ -785,7 +831,7 @@ function drawMapPanel(ctx, run) {
     ctx.fill();
   }
 
-  const mapBox = { x: PANEL.x + 22, y: PANEL.y + 74, w: PANEL.w - 44, h: 218 };
+  const mapBox = { x: PANEL.x + 22, y: PANEL.y + 74, w: PANEL.w - 44, h: 192 };
   const cell = Math.min(mapBox.w / maze.cols, mapBox.h / maze.rows);
   const ox = mapBox.x + (mapBox.w - cell * maze.cols) / 2;
   const oy = mapBox.y + (mapBox.h - cell * maze.rows) / 2;
@@ -800,6 +846,43 @@ function drawMapPanel(ctx, run) {
       ctx.fillStyle = maze.grid[cy][cx] === 1 ? '#1d454b' : '#f7ead0';
       ctx.fillRect(ox + cx * cell, oy + cy * cell, Math.ceil(cell), Math.ceil(cell));
     }
+  }
+  // The walked route, inked in red over the parchment as it is walked:
+  // the map does not just fill in, it remembers where your boots went.
+  if (chamber.trail.length > 1) {
+    ctx.strokeStyle = 'rgba(168,38,29,0.85)';
+    ctx.lineWidth = Math.max(2.6, cell * 0.3);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    chamber.trail.forEach((step, i) => {
+      const tx = ox + (step.x + 0.5) * cell;
+      const ty = oy + (step.y + 0.5) * cell;
+      if (i === 0) ctx.moveTo(tx, ty);
+      else ctx.lineTo(tx, ty);
+    });
+    ctx.stroke();
+    ctx.lineCap = 'butt';
+  }
+  // Small finds already mapped: coins, flasks and the crank as dots.
+  const mapDot = (cellAt, color, r) => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(ox + (cellAt.x + 0.5) * cell, oy + (cellAt.y + 0.5) * cell, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+  };
+  for (const coin of chamber.coins) {
+    if (!coin.taken && chamber.explored.has(key(coin.x, coin.y))) mapDot(coin, P.brassLight, 4.6);
+  }
+  for (const flask of chamber.oilFlasks) {
+    if (!flask.taken && chamber.explored.has(key(flask.x, flask.y))) mapDot(flask, '#4d9a9e', 4.6);
+  }
+  if (chamber.crankCell && !chamber.crankCell.taken
+    && chamber.explored.has(key(chamber.crankCell.x, chamber.crankCell.y))) {
+    mapDot(chamber.crankCell, '#9a5a34', 5.2);
   }
   // The gate is always marked: the way out is worth finding, not guessing.
   const ex = ox + (chamber.exit.x + 0.5) * cell;
@@ -850,21 +933,63 @@ function drawMapPanel(ctx, run) {
   }
   const px = ox + chamber.player.x * cell;
   const py = oy + chamber.player.y * cell;
+  ctx.strokeStyle = 'rgba(242,169,59,0.65)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(px, py, Math.max(11, cell * 0.78), 0, Math.PI * 2);
+  ctx.stroke();
   ctx.fillStyle = P.amber;
   ctx.beginPath();
-  ctx.arc(px, py, Math.max(7, cell * 0.5), 0, Math.PI * 2);
+  ctx.arc(px, py, Math.max(7.5, cell * 0.54), 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = P.ink;
   ctx.lineWidth = 2.6;
   ctx.stroke();
 
-  let y = PANEL.y + 314;
+  let y = PANEL.y + 282;
   const objective = chamber.hasKey
     ? 'Key in hand. Reach the EXIT.'
     : 'Find the brass key, then EXIT.';
-  text(ctx, 'Objective', PANEL.x + 22, y, 16, P.muted, 'left', '700', FONT_BODY);
-  text(ctx, objective, PANEL.x + 22, y + 25, 19, P.ink, 'left', '700');
-  y += 54;
+  text(ctx, 'Objective', PANEL.x + 22, y, 15, P.muted, 'left', '700', FONT_BODY);
+  text(ctx, objective, PANEL.x + 22, y + 22, 20, P.ink, 'left', '700');
+
+  // Chamber seals and the fresh-trail streak: progress you can read
+  // without opening anything. Seals fill at each EXIT, the streak
+  // counts corridors never stood in and breaks on backtracking.
+  y += 50;
+  text(ctx, 'Chamber seals', PANEL.x + 22, y, 14, P.muted, 'left', '700', FONT_BODY);
+  ['I', 'II', 'III'].forEach((numeral, i) => {
+    drawSeal(ctx, PANEL.x + 44 + i * 46, y + 28, 17, numeral, run.seals[i]);
+  });
+  text(ctx, 'Fresh trail', PANEL.x + 186, y, 14, P.muted, 'left', '700', FONT_BODY);
+  text(ctx, `x${chamber.streak}`, PANEL.x + 186, y + 28, 32, P.redDark, 'left', '700', FONT_BODY);
+  text(ctx, `best x${run.bestStreak}`, PANEL.x + 262, y + 32, 14.5, P.muted, 'left', '400', FONT_BODY);
+
+  // Sluice pressure gauge: currents shove harder as this fills, so the
+  // bar tells you when to cross against the flow and when to ride it.
+  y += 60;
+  const pressure = sluicePressure(run);
+  const pressureWord = pressure > 0.78 ? 'SURGE: ride it'
+    : pressure > 0.45 ? 'rising' : 'slack: cross now';
+  text(ctx, 'Sluice pressure', PANEL.x + 22, y, 14, P.muted, 'left', '700', FONT_BODY);
+  text(ctx, pressureWord, PANEL.x + PANEL.w - 22, y, 14.5,
+    pressure > 0.78 ? P.redDark : P.ink, 'right', '700', FONT_BODY);
+  ctx.fillStyle = P.parchmentDark;
+  roundRect(ctx, PANEL.x + 22, y + 12, PANEL.w - 44, 14, 7);
+  ctx.fill();
+  ctx.fillStyle = pressure > 0.78 ? P.red : '#2a7a82';
+  roundRect(ctx, PANEL.x + 22, y + 12, Math.max(14, (PANEL.w - 44) * pressure), 14, 7);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(11,34,38,0.45)';
+  ctx.lineWidth = 1.6;
+  for (const tick of [0.25, 0.5, 0.75]) {
+    const tx = PANEL.x + 22 + (PANEL.w - 44) * tick;
+    ctx.beginPath();
+    ctx.moveTo(tx, y + 12);
+    ctx.lineTo(tx, y + 26);
+    ctx.stroke();
+  }
+  y += 44;
   const legend = [
     ['EXIT gate', (x, yy) => {
       ctx.fillStyle = P.red;
@@ -873,10 +998,10 @@ function drawMapPanel(ctx, run) {
       text(ctx, 'EXIT', x, yy + 1, 11, '#ffffff', 'center', '700', FONT_BODY);
     }],
     ['brass key', (x, yy) => drawKeyIcon(ctx, x - 9, yy - 7, 0.72, P.brass)],
-    ['tide coin +50', (x, yy) => drawCoinIcon(ctx, x, yy, 11)],
-    ['oil flask: more lantern oil', (x, yy) => drawOilFlaskIcon(ctx, x, yy, 24)],
-    ['crank: X opens a grate', (x, yy) => drawCrankIcon(ctx, x, yy, 24)],
-    ['mire hound: costs oil', (x, yy) => {
+    ['coin +50', (x, yy) => drawCoinIcon(ctx, x, yy, 11)],
+    ['oil flask', (x, yy) => drawOilFlaskIcon(ctx, x, yy, 24)],
+    ['crank: X grate', (x, yy) => drawCrankIcon(ctx, x, yy, 24)],
+    ['hound: -oil', (x, yy) => {
       ctx.fillStyle = P.hound;
       ctx.beginPath();
       ctx.ellipse(x - 3, yy + 3, 13, 7.5, 0, 0, Math.PI * 2);
@@ -901,7 +1026,7 @@ function drawMapPanel(ctx, run) {
       ctx.arc(x + 12, yy - 5, 1.8, 0, Math.PI * 2);
       ctx.fill();
     }],
-    ['sluice current pushes you', (x, yy) => {
+    ['current pushes', (x, yy) => {
       ctx.strokeStyle = '#2a7a82';
       ctx.lineWidth = 3.4;
       ctx.lineCap = 'round';
@@ -916,15 +1041,17 @@ function drawMapPanel(ctx, run) {
       ctx.lineCap = 'butt';
     }],
   ];
-  for (const [label, drawIcon] of legend) {
-    drawIcon(PANEL.x + 38, y);
-    text(ctx, label, PANEL.x + 66, y, 16.5, P.ink, 'left', '400', FONT_BODY);
-    y += 23;
-  }
-  y += 6;
+  legend.push(['chalk mark', (x, yy) => drawChalkIcon(ctx, x, yy, 17)]);
+  legend.forEach(([label, drawIcon], i) => {
+    const colX = PANEL.x + (i % 2 === 0 ? 22 : 186);
+    const rowY = y + Math.floor(i / 2) * 22;
+    drawIcon(colX + 16, rowY);
+    text(ctx, label, colX + 40, rowY, 14.5, P.ink, 'left', '400', FONT_BODY);
+  });
+  y += Math.ceil(legend.length / 2) * 22 + 10;
   for (const line of CONTROLS_TEXT) {
-    text(ctx, line, PANEL.x + 22, y, 13.5, P.muted, 'left', '400', FONT_BODY);
-    y += 18;
+    text(ctx, line, PANEL.x + 22, y, 13, P.muted, 'left', '400', FONT_BODY);
+    y += 16;
   }
 }
 
@@ -946,20 +1073,21 @@ function drawTopBar(ctx, run, muted) {
   drawCoinIcon(ctx, 838, 36, 15);
   text(ctx, String(run.coinsTaken), 860, 38, 27, '#ffffff', 'left', '700', FONT_BODY);
 
-  // Lantern oil: the run's real clock, lantern at the end of the bar.
-  text(ctx, 'Lantern oil', 916, 18, 13, '#8fb3ad', 'left', '700', FONT_BODY);
+  // Lantern oil: the run's real clock, lantern at the end of the bar,
+  // then key and crank in their own slots so nothing overlaps.
+  text(ctx, 'Lantern oil', 902, 18, 13, '#8fb3ad', 'left', '700', FONT_BODY);
   ctx.fillStyle = '#1d3a3f';
-  roundRect(ctx, 916, 32, 112, 18, 6);
+  roundRect(ctx, 902, 32, 96, 18, 6);
   ctx.fill();
   const oil = run.chamber.oil / RULES.oilMax;
   ctx.fillStyle = oil < 0.3 ? P.red : P.amber;
   if (oil > 0.01) {
-    roundRect(ctx, 918, 34, 108 * oil, 14, 5);
+    roundRect(ctx, 904, 34, 92 * oil, 14, 5);
     ctx.fill();
   }
-  drawLanternIcon(ctx, 1046, 38, 16);
-  drawKeyIcon(ctx, 1074, 26, 0.9, run.chamber.hasKey ? P.brassLight : 'rgba(168,200,194,0.35)');
-  if (run.chamber.crank > 0) drawCrankIcon(ctx, 1118, 36, 24);
+  drawLanternIcon(ctx, 1016, 38, 15);
+  drawKeyIcon(ctx, 1044, 27, 0.85, run.chamber.hasKey ? P.brassLight : 'rgba(168,200,194,0.35)');
+  if (run.chamber.crank > 0) drawCrankIcon(ctx, 1104, 36, 24);
 
   for (const button of buttonRects(run)) {
     if (button.id !== 'pause' && button.id !== 'mute') continue;
@@ -978,7 +1106,10 @@ function drawToast(ctx, run) {
   if (!run.toast || run.toastTime <= 0 || run.screen !== 'playing') return;
   ctx.font = `700 20px ${FONT_BODY}`;
   const w = ctx.measureText(run.toast).width + 48;
-  const x = (VIEW.width - w) / 2;
+  // Centred on the maze, not the screen, so it never covers the keeper
+  // or a hound standing in the right-hand corridors.
+  const centre = MAZE_BOX.x + MAZE_BOX.w / 2;
+  const x = centre - w / 2;
   const y = VIEW.height - 54;
   ctx.fillStyle = P.ink;
   roundRect(ctx, x, y, w, 42, 10);
@@ -986,7 +1117,7 @@ function drawToast(ctx, run) {
   ctx.strokeStyle = P.amber;
   ctx.lineWidth = 2.4;
   ctx.stroke();
-  text(ctx, run.toast, VIEW.width / 2, y + 22, 20, P.cream, 'center', '700', FONT_BODY);
+  text(ctx, run.toast, centre, y + 22, 20, P.cream, 'center', '700', FONT_BODY);
 }
 
 function drawButton(ctx, button) {
@@ -1013,11 +1144,12 @@ function drawOverlay(ctx, run) {
     text(ctx, 'Silt & Lantern', 92, 188, 72, P.cream, 'left', '700');
     text(ctx, 'A flooded cistern maze by lantern light.', 96, 248, 26, P.amber, 'left', '700');
     const lines = [
-      'Three chambers, each a deeper dark. Find the brass',
-      'key, open the EXIT gate, and gather tide coins',
-      'before the lantern oil runs out. Mire hounds patrol',
-      'the later corridors, sluice currents shove you off',
-      'route, and one crank can open a grate of your own.',
+      'Three chambers, three seals, each a deeper dark.',
+      'Find the brass key, open the EXIT gate, and gather',
+      'tide coins before the lantern oil runs out. Mire',
+      'hounds patrol the later corridors, sluice pressure',
+      'turns currents into a shove, and a fresh trail of',
+      'never-walked corridors pays for nerve.',
     ];
     lines.forEach((line, i) => text(ctx, line, 96, 304 + i * 31, 21, P.cream, 'left', '400'));
     text(ctx, 'WASD or click a mapped corridor to walk. C chalks, X cranks.', 96, 486, 16.5, '#a8c8c2', 'left', '400', FONT_BODY);
@@ -1036,29 +1168,62 @@ function drawOverlay(ctx, run) {
   ctx.stroke();
   const cx = panel.x + panel.w / 2;
 
+  const sealRow = (y) => {
+    ['I', 'II', 'III'].forEach((numeral, i) => {
+      drawSeal(ctx, cx - 56 + i * 56, y, 21, numeral, run.seals[i]);
+    });
+  };
+
   if (run.screen === 'paused') {
     text(ctx, 'Paused', cx, panel.y + 84, 48, P.ink, 'center', '700');
     text(ctx, 'The hound waits. So does the water.', cx, panel.y + 140, 21, P.ink, 'center');
+    sealRow(panel.y + 196);
+    text(ctx, `Fresh trail x${run.chamber.streak}   best x${run.bestStreak}`,
+      cx, panel.y + 244, 20, P.ink, 'center', '700', FONT_BODY);
   } else if (run.screen === 'failed') {
     drawLanternIcon(ctx, cx, panel.y + 44, 22);
     text(ctx, 'The lantern went out', cx, panel.y + 96, 42, P.ink, 'center', '700');
     text(ctx, 'Out of oil, map half drawn.', cx, panel.y + 142, 21, P.ink, 'center');
-    text(ctx, `Time ${formatTime(run.time)}   Steps ${run.steps}   Score ${run.score}`, cx, panel.y + 194, 22, P.ink, 'center', '700', FONT_BODY);
+    sealRow(panel.y + 190);
+    text(ctx, `Time ${formatTime(run.time)}   Steps ${run.steps}   Score ${run.score}`, cx, panel.y + 240, 22, P.ink, 'center', '700', FONT_BODY);
+    text(ctx, `Best fresh trail x${run.bestStreak}   Coins ${run.coinsTaken}`,
+      cx, panel.y + 276, 20, P.ink, 'center', '400', FONT_BODY);
   } else if (run.screen === 'won') {
-    drawCoinIcon(ctx, cx - 210, panel.y + 60, 17);
-    drawCoinIcon(ctx, cx + 210, panel.y + 60, 17);
-    text(ctx, 'Out into daylight', cx, panel.y + 64, 42, P.ink, 'center', '700');
-    text(ctx, finalGrade(run), cx, panel.y + 116, 25, P.redDark, 'center', '700');
+    drawCoinIcon(ctx, panel.x + 52, panel.y + 58, 17);
+    // The verdict as a wax seal: one letter, stamped red.
+    ctx.beginPath();
+    ctx.arc(panel.x + panel.w - 58, panel.y + 58, 34, 0, Math.PI * 2);
+    ctx.fillStyle = P.red;
+    ctx.fill();
+    ctx.strokeStyle = P.redDark;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(panel.x + panel.w - 58, panel.y + 58, 26, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    text(ctx, gradeLetter(run), panel.x + panel.w - 58, panel.y + 60, 38, '#ffffff', 'center', '700');
+    text(ctx, 'Out into daylight', cx - 14, panel.y + 60, 40, P.ink, 'center', '700');
+    text(ctx, finalGrade(run), cx, panel.y + 108, 24, P.redDark, 'center', '700');
+    sealRow(panel.y + 148);
+    const mapped = Math.round((run.chamber.explored.size
+      / (run.chamber.maze.cols * run.chamber.maze.rows)) * 100);
     const rows = [
       ['Time', formatTime(run.time)],
       ['Steps', String(run.steps)],
       ['Tide coins', String(run.coinsTaken)],
+      ['Lantern oil left', `${Math.round(run.finalOil ?? run.chamber.oil)}%`],
+      ['Vault mapped', `${mapped}%`],
+      ['Best fresh trail', `x${run.bestStreak}`],
       ['Score', String(run.score)],
     ];
     rows.forEach(([label, value], i) => {
-      const y = panel.y + 178 + i * 46;
-      text(ctx, label, panel.x + 96, y, 22, P.ink, 'left', '400', FONT_BODY);
-      text(ctx, value, panel.x + panel.w - 96, y, 26, P.ink, 'right', '700', FONT_BODY);
+      const y = panel.y + 192 + i * 29.5;
+      const last = i === rows.length - 1;
+      text(ctx, label, panel.x + 96, y, 21, P.ink, 'left', last ? '700' : '400', FONT_BODY);
+      text(ctx, value, panel.x + panel.w - 96, y, last ? 30 : 25,
+        last ? P.redDark : P.ink, 'right', '700', FONT_BODY);
     });
   }
   for (const button of buttonRects(run)) drawButton(ctx, button);

@@ -70,6 +70,10 @@ export function createAudio() {
           tone(1320, 0.12, 'triangle', 0.06);
           tone(1760, 0.16, 'triangle', 0.05, null, 0.05);
           break;
+        case 'streak':
+          tone(1046, 0.1, 'triangle', 0.045);
+          tone(1396, 0.14, 'triangle', 0.04, null, 0.05);
+          break;
         case 'key':
           tone(880, 0.14, 'triangle', 0.07);
           tone(1174, 0.2, 'triangle', 0.07, null, 0.09);

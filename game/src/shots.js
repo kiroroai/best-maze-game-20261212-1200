@@ -1,7 +1,7 @@
 // Screenshot staging. Each scene drives the real rules with a fixed clock:
 // the keeper walks actual routes, picks up the actual key and crank, and
 // the map fills itself exactly as it does in play. Nothing is faked.
-import { createRun, startRun, loadChamber, stepRun, say, toggleChalk } from './world.js';
+import { createRun, startRun, stepRun, say, toggleChalk } from './world.js';
 import { findRoute } from './maze.js';
 
 const DT = 1 / 60;
@@ -47,16 +47,18 @@ export function stageShot(name) {
   }
 
   if (name === 'cover') {
-    // The Sluice Rows mid-run: tide coins gathered, crank in hand, key
-    // taken, mire hound on the corridors, map well filled, EXIT in frame.
-    loadChamber(run, 1);
+    // The Sluice Rows mid-run: chamber I seal earned on the way in, tide
+    // coins gathered, crank in hand, key taken, mire hound on the
+    // corridors, map well filled with its red trail, EXIT in frame.
+    walkRoute(run, run.chamber.keyCell);
+    walkRoute(run, run.chamber.exit);
     const coin = run.chamber.coins[0];
     if (coin) walkRoute(run, coin);
     if (run.chamber.crankCell) walkRoute(run, run.chamber.crankCell);
     walkRoute(run, run.chamber.keyCell);
     const flask = run.chamber.oilFlasks[0];
     if (flask && !flask.taken) walkRoute(run, flask);
-    walkPartway(run, run.chamber.exit, 0.55);
+    walkPartway(run, run.chamber.exit, 0.7);
     // Chalk on the corridor ahead, where the keeper will see it.
     const ahead = findRoute(run.chamber.maze, run.chamber.player.cell, run.chamber.exit);
     toggleChalk(run, ahead && ahead[3] ? ahead[3] : run.chamber.player.cell);
@@ -66,10 +68,14 @@ export function stageShot(name) {
   }
 
   if (name === 'vault') {
-    // The Drowned Vault, late and low on oil: a long route through two
-    // coins and the key, chalk at the junctions, hounds closing in. The
-    // oil gauge is low because the walk really took that long.
-    loadChamber(run, 2);
+    // The Drowned Vault, two seals earned, late and low on oil: a long
+    // route through two coins and the key, chalk at the junctions,
+    // hounds closing in. The oil gauge is low because the walk really
+    // took that long.
+    for (let chamber = 0; chamber < 2; chamber += 1) {
+      walkRoute(run, run.chamber.keyCell);
+      walkRoute(run, run.chamber.exit);
+    }
     const coin = run.chamber.coins[0];
     if (coin) walkRoute(run, coin);
     walkPartway(run, run.chamber.keyCell, 0.55);

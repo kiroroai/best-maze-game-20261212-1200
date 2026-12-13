@@ -14,10 +14,16 @@ most, open the EXIT gate under its red board and shaft of daylight,
 and gather tide coins along the way. The lantern oil is your clock,
 every step is counted, and from the second chamber a mire hound
 patrols the corridors while sluice currents shove you off route.
-Explored corridors fill in on the cartographer's map as you walk.
-Oil flasks buy lantern light, chalk marks note the junctions you mean
-to revisit, and one rusted sluice crank per chamber opens a single
-grate shortcut through the stone, a gap the hound can use too.
+Explored corridors fill in on the cartographer's map as you walk, with
+your walked route inked in red across the parchment. Oil flasks buy
+lantern light, chalk marks note the junctions you mean to revisit, and
+one rusted sluice crank per chamber opens a single grate shortcut
+through the stone, a gap the hound can use too. Each chamber cleared
+earns its seal, a fresh-trail streak pays score for corridors never
+walked before and breaks when you backtrack, and the sluice pressure
+gauge shows the currents gathering strength: cross against the flow
+while it is slack, ride it while it surges. The run ends with a graded
+verdict, S to C, over your time, steps, coins, oil left and best trail.
 
 ## Play
 
