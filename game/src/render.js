@@ -130,18 +130,17 @@ function drawPath(ctx, px, py, cell, cx, cy, depth, explored) {
   // corridors read wet even where the lantern has not reached.
   ctx.fillStyle = depth.water;
   ctx.beginPath();
-  ctx.ellipse(px + cell * 0.5, py + cell * 0.62, cell * 0.46, cell * 0.3, 0, 0, Math.PI * 2);
+  ctx.ellipse(px + cell * 0.5, py + cell * 0.64, cell * 0.42, cell * 0.25, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = explored ? 'rgba(240,250,245,0.5)' : 'rgba(190,220,215,0.28)';
-  ctx.lineWidth = Math.max(1.1, cell * 0.035);
-  const rx = px + cell * (0.3 + cellHash(cx, cy, 60) * 0.4);
-  const ry = py + cell * (0.45 + cellHash(cx, cy, 61) * 0.35);
-  ctx.beginPath();
-  ctx.arc(rx, ry, cell * 0.14, Math.PI * 0.15, Math.PI * 0.85);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(rx, ry, cell * 0.24, Math.PI * 0.2, Math.PI * 0.8);
-  ctx.stroke();
+  if (cellHash(cx, cy, 62) > 0.45) {
+    ctx.strokeStyle = explored ? 'rgba(240,250,245,0.45)' : 'rgba(190,220,215,0.22)';
+    ctx.lineWidth = Math.max(1.1, cell * 0.035);
+    const rx = px + cell * (0.3 + cellHash(cx, cy, 60) * 0.4);
+    const ry = py + cell * (0.48 + cellHash(cx, cy, 61) * 0.3);
+    ctx.beginPath();
+    ctx.arc(rx, ry, cell * 0.16, Math.PI * 0.15, Math.PI * 0.85);
+    ctx.stroke();
+  }
   // Sand grit above the waterline.
   ctx.fillStyle = explored ? 'rgba(120,90,45,0.45)' : 'rgba(40,32,18,0.4)';
   for (let i = 0; i < 2; i += 1) {
@@ -316,7 +315,7 @@ function drawGate(ctx, px, py, cell, hasKey, time) {
   ctx.closePath();
   ctx.fill();
   const pulse = hasKey && !REDUCED ? 1 + Math.sin(time * 3) * 0.06 : 1;
-  ctx.fillStyle = 'rgba(255,226,160,0.5)';
+  ctx.fillStyle = 'rgba(255,226,160,0.66)';
   ctx.beginPath();
   ctx.arc(cx, py + cell * 0.42, cell * 0.62 * pulse, 0, Math.PI * 2);
   ctx.fill();
@@ -431,7 +430,7 @@ function drawPickups(ctx, run, geo, time) {
     ctx.strokeStyle = P.brass;
     ctx.lineWidth = 3;
     ctx.stroke();
-    drawKeyIcon(ctx, p.x - geo.cell * 0.26, p.y - geo.cell * 0.22, geo.cell / 28, '#9a6508');
+    drawKeyIcon(ctx, p.x - geo.cell * 0.19, p.y - geo.cell * 0.17, geo.cell / 38, '#9a6508');
   }
   for (const mark of chamber.chalkMarks) {
     const p = at(mark);
@@ -517,7 +516,7 @@ function drawPlayer(ctx, run, geo, time) {
   ctx.lineTo(x - f * s * 0.36, y + s * 0.04 - bob - swing * 0.6);
   ctx.stroke();
   ctx.lineCap = 'butt';
-  drawLanternIcon(ctx, lx, ly, s * 0.34);
+  drawLanternIcon(ctx, lx, ly, s * 0.38);
   // Head inside the hood.
   ctx.fillStyle = '#f2c094';
   ctx.beginPath();
@@ -544,7 +543,7 @@ function drawPlayer(ctx, run, geo, time) {
   ctx.stroke();
   // Key in the free hand once found, held high.
   if (run.chamber.hasKey) {
-    drawKeyIcon(ctx, x - f * s * 0.44, y - s * 0.22 - bob, s / 42, P.brassLight);
+    drawKeyIcon(ctx, x - f * s * 0.52, y - s * 0.3 - bob, s / 68, P.brassLight);
   }
 }
 
@@ -743,8 +742,8 @@ function drawMaze(ctx, run, time, hoverCell) {
   roundRect(ctx, MAZE_BOX.x - 6, MAZE_BOX.y - 6, MAZE_BOX.w + 12, MAZE_BOX.h + 12, 12);
   ctx.clip();
   const pool = ctx.createRadialGradient(lx, ly, geo.cell * 0.4, lx, ly, radius);
-  pool.addColorStop(0, 'rgba(255,190,80,0.34)');
-  pool.addColorStop(0.55, 'rgba(255,170,60,0.16)');
+  pool.addColorStop(0, 'rgba(255,190,80,0.44)');
+  pool.addColorStop(0.55, 'rgba(255,170,60,0.2)');
   pool.addColorStop(1, 'rgba(255,170,60,0)');
   ctx.fillStyle = pool;
   ctx.fillRect(lx - radius, ly - radius, radius * 2, radius * 2);
@@ -773,7 +772,7 @@ function drawMapPanel(ctx, run) {
   ctx.ellipse(PANEL.x + 36, PANEL.y + PANEL.h - 30, 52, 24, -0.2, 0, Math.PI * 2);
   ctx.fill();
 
-  text(ctx, "Cartographer's map", PANEL.x + 22, PANEL.y + 30, 23, P.ink, 'left', '700');
+  text(ctx, 'Cistern map', PANEL.x + 22, PANEL.y + 30, 24, P.ink, 'left', '700');
   const mapped = Math.round((chamber.explored.size / (maze.cols * maze.rows)) * 100);
   text(ctx, `${mapped}% mapped`, PANEL.x + PANEL.w - 22, PANEL.y + 30, 24, P.redDark, 'right', '700', FONT_BODY);
   // Fill bar under the title: the map filling up is the progress.
@@ -950,17 +949,17 @@ function drawTopBar(ctx, run, muted) {
   // Lantern oil: the run's real clock, lantern at the end of the bar.
   text(ctx, 'Lantern oil', 916, 18, 13, '#8fb3ad', 'left', '700', FONT_BODY);
   ctx.fillStyle = '#1d3a3f';
-  roundRect(ctx, 916, 32, 128, 18, 6);
+  roundRect(ctx, 916, 32, 112, 18, 6);
   ctx.fill();
   const oil = run.chamber.oil / RULES.oilMax;
-  ctx.fillStyle = oil < 0.25 ? P.red : P.amber;
+  ctx.fillStyle = oil < 0.3 ? P.red : P.amber;
   if (oil > 0.01) {
-    roundRect(ctx, 918, 34, 124 * oil, 14, 5);
+    roundRect(ctx, 918, 34, 108 * oil, 14, 5);
     ctx.fill();
   }
-  drawLanternIcon(ctx, 1062, 38, 17);
-  drawKeyIcon(ctx, 1088, 26, 0.9, run.chamber.hasKey ? P.brassLight : 'rgba(168,200,194,0.35)');
-  if (run.chamber.crank > 0) drawCrankIcon(ctx, 1130, 36, 24);
+  drawLanternIcon(ctx, 1046, 38, 16);
+  drawKeyIcon(ctx, 1074, 26, 0.9, run.chamber.hasKey ? P.brassLight : 'rgba(168,200,194,0.35)');
+  if (run.chamber.crank > 0) drawCrankIcon(ctx, 1118, 36, 24);
 
   for (const button of buttonRects(run)) {
     if (button.id !== 'pause' && button.id !== 'mute') continue;

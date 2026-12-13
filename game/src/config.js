@@ -26,22 +26,22 @@ export const PALETTE = {
 
 export const DEPTHS = [
   {
-    stone: '#27595e', stoneDeep: '#173d42', stoneLight: '#3a7378',
-    stoneDim: '#1a3a3f', stoneDimDeep: '#102a2f',
-    path: '#cdb083', pathAlt: '#bfa06f', pathDim: '#6e5c3d', pathDimAlt: '#625134',
-    water: 'rgba(64,145,150,0.35)',
+    stone: '#2b6166', stoneDeep: '#173d42', stoneLight: '#408084',
+    stoneDim: '#142f34', stoneDimDeep: '#0c2126',
+    path: '#d8b57e', pathAlt: '#c9a56c', pathDim: '#6e5c3d', pathDimAlt: '#625134',
+    water: 'rgba(64,145,150,0.24)',
   },
   {
-    stone: '#215055', stoneDeep: '#14353b', stoneLight: '#326a6e',
-    stoneDim: '#163338', stoneDimDeep: '#0e262b',
-    path: '#c6a878', pathAlt: '#b6965f', pathDim: '#665637', pathDimAlt: '#5a4b2e',
-    water: 'rgba(52,132,140,0.38)',
+    stone: '#25585e', stoneDeep: '#14353b', stoneLight: '#387277',
+    stoneDim: '#11292f', stoneDimDeep: '#0a1e23',
+    path: '#d2ad74', pathAlt: '#c19c60', pathDim: '#665637', pathDimAlt: '#5a4b2e',
+    water: 'rgba(52,132,140,0.26)',
   },
   {
-    stone: '#1c474f', stoneDeep: '#102e35', stoneLight: '#2b5f66',
-    stoneDim: '#122c32', stoneDimDeep: '#0a2126',
-    path: '#bda06f', pathAlt: '#ad8e57', pathDim: '#5f5133', pathDimAlt: '#53462b',
-    water: 'rgba(42,118,128,0.42)',
+    stone: '#204f57', stoneDeep: '#102e35', stoneLight: '#30676f',
+    stoneDim: '#0f262d', stoneDimDeep: '#081a1f',
+    path: '#c7a56c', pathAlt: '#b69358', pathDim: '#5f5133', pathDimAlt: '#53462b',
+    water: 'rgba(42,118,128,0.28)',
   },
 ];
 
