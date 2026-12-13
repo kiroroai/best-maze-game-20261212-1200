@@ -1,7 +1,7 @@
 // Boot and loop: fixed-step rules, one canvas, pointer and keyboard wired
 // to the world. A ?shot= parameter stages a screenshot scene instead of
 // starting at the title, driving the same rules a player would.
-import { createRun, startRun, stepRun, walkTo, toggleRibbon, cutHedge, retryChamber } from './world.js';
+import { createRun, startRun, stepRun, walkTo, toggleChalk, turnCrank, retryChamber } from './world.js';
 import { drawGame, cellFromPoint, buttonRects } from './render.js';
 import { createInput } from './input.js';
 import { createAudio } from './audio.js';
@@ -44,11 +44,11 @@ const input = createInput(canvas, {
   retry() {
     if (run.screen === 'playing' || run.screen === 'failed') retryChamber(run);
   },
-  ribbonAtPlayer() {
-    if (run.screen === 'playing') toggleRibbon(run, run.chamber.player.cell);
+  chalkAtPlayer() {
+    if (run.screen === 'playing') toggleChalk(run, run.chamber.player.cell);
   },
-  snipHedge() {
-    if (run.screen === 'playing' && cutHedge(run)) audio.play('shears');
+  turnCrank() {
+    if (run.screen === 'playing' && turnCrank(run)) audio.play('crank');
   },
   hover(point) {
     hoverCell = cellFromPoint(run, point);
@@ -65,10 +65,10 @@ const input = createInput(canvas, {
     const cell = cellFromPoint(run, point);
     if (cell) walkTo(run, cell);
   },
-  ribbonAt(point) {
+  chalkAt(point) {
     if (run.screen !== 'playing') return;
     const cell = cellFromPoint(run, point);
-    if (cell) toggleRibbon(run, cell);
+    if (cell) toggleChalk(run, cell);
   },
 });
 

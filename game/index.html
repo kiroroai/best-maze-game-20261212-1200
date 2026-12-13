@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Orchard Gate</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%232e7d32'/%3E%3Ccircle cx='8' cy='9' r='4.5' fill='%23d63a2f'/%3E%3Crect x='7.4' y='2' width='1.4' height='3' fill='%236b4423'/%3E%3C/svg%3E">
+<title>Silt &amp; Lantern</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230b2226'/%3E%3Crect x='5' y='4' width='6' height='8' rx='1' fill='%23f2a93b'/%3E%3Crect x='7' y='1.6' width='2' height='2' fill='%23f3e5c3'/%3E%3C/svg%3E">
 <style>
-  /* Hallmark stamp: custom direction, orchard hedge maze in daylight,
-     tokens first. Critique: cream ground, deep green ink, one red accent
-     that always means cap, apples, ribbons and the EXIT board. */
+  /* Hallmark stamp: custom direction, flooded cistern maze by lantern
+     light, tokens first. Critique: ink-teal stone, sandstone paths, one
+     amber accent for lantern light, red only on the EXIT board. */
   :root {
-    --ink: #173d20;
-    --ink-deep: #0f2c16;
-    --cream: #fff6dd;
-    --red: #d63a2f;
-    --muted: #5c725f;
-    --ground: #dceccb;
+    --ink: #0b2226;
+    --ink-deep: #06181c;
+    --cream: #f3e5c3;
+    --amber: #f2a93b;
+    --muted: #9db8b4;
+    --ground: #06181c;
     --font-display: Georgia, "Times New Roman", serif;
     --font-body: Verdana, Geneva, sans-serif;
   }
@@ -27,7 +27,7 @@
     display: grid;
     place-items: center;
     background: var(--ground);
-    color: var(--ink);
+    color: var(--cream);
     font-family: var(--font-body);
     padding: 18px;
   }
@@ -44,13 +44,13 @@
     width: 100%;
     height: auto;
     aspect-ratio: 1280 / 720;
-    background: var(--cream);
-    border: 3px solid var(--ink);
+    background: var(--ink);
+    border: 3px solid var(--amber);
     border-radius: 12px;
   }
-  canvas:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+  canvas:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
   footer { margin-top: 12px; color: var(--muted); font-size: 14px; line-height: 1.55; }
-  footer strong { color: var(--ink); }
+  footer strong { color: var(--cream); }
   body.shot { padding: 0; place-items: start center; }
   body.shot h1, body.shot p.lede, body.shot footer { display: none; }
   body.shot canvas { border: 0; border-radius: 0; }
@@ -61,15 +61,15 @@
 </head>
 <body>
 <main>
-  <h1>Orchard Gate</h1>
-  <p class="lede">A hedge maze in full daylight. Find the brass key, open the white EXIT gate, gather apples before the sun runs out.</p>
+  <h1>Silt &amp; Lantern</h1>
+  <p class="lede">A flooded cistern maze by lantern light. Find the brass key, open the EXIT gate, gather tide coins before the oil runs out.</p>
   <canvas id="game" width="1280" height="720" tabindex="0"
-    aria-label="Orchard Gate maze game. Use WASD or arrow keys to walk the paths, click a mapped path to walk there, right-click to tie a red ribbon, X to snip the hedge with shears."></canvas>
+    aria-label="Silt and Lantern maze game. Use WASD or arrow keys to wade the corridors, click a mapped corridor to walk there, right-click to chalk a mark, X to turn the sluice crank and open a grate."></canvas>
   <footer>
-    <strong>How to play:</strong> WASD or arrows to walk, click a mapped path to walk there,
-    right-click or C for a red ribbon, X to snip a hedge gap with shears,
-    P to pause, M for sound, R to retry the orchard.
-    The orchard map fills in as you walk; the red EXIT board is always the way out.
+    <strong>How to play:</strong> WASD or arrows to wade, click a mapped corridor to walk there,
+    right-click or C for a chalk mark, X to turn the sluice crank and open a grate,
+    P to pause, M for sound, R to retry the chamber.
+    The map fills in as you walk; the red EXIT board is always the way out.
   </footer>
 </main>
 <script type="module" src="src/main.js"></script>

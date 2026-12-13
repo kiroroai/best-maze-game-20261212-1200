@@ -1,14 +1,14 @@
 // Screenshot staging. Each scene drives the real rules with a fixed clock:
-// the keeper walks actual routes, picks up the actual key and shears, and
+// the keeper walks actual routes, picks up the actual key and crank, and
 // the map fills itself exactly as it does in play. Nothing is faked.
-import { createRun, startRun, loadChamber, stepRun, say, toggleRibbon } from './world.js';
+import { createRun, startRun, loadChamber, stepRun, say, toggleChalk } from './world.js';
 import { findRoute } from './maze.js';
 
 const DT = 1 / 60;
 const IDLE = { x: 0, y: 0 };
 
 function walkRoute(run, target, maxSeconds = 90) {
-  // A fox bump clears the keeper's route, exactly as in play, so staging
+  // A hound bump clears the keeper's route, exactly as in play, so staging
   // simply asks for the route again until the keeper arrives.
   const chamberIndex = run.chamberIndex;
   for (let attempt = 0; attempt < 8; attempt += 1) {
@@ -39,51 +39,55 @@ export function stageShot(name) {
   startRun(run);
 
   if (name === 'start') {
-    // Spring rows, early: map part filled, key glinting, gate marked.
-    walkPartway(run, run.chamber.keyCell, 0.45);
-    say(run, 'Find the brass key. The white gate is marked EXIT.', 99);
+    // The Shallows, early: map part filled, brass key glinting on the
+    // ground ahead, EXIT gate marked, no hound yet.
+    walkPartway(run, run.chamber.keyCell, 0.4);
+    say(run, 'Find the brass key. The gate is marked EXIT.', 99);
     return run;
   }
 
   if (name === 'cover') {
-    // Honey noon mid-run: apples gathered, shears in hand, key taken,
-    // fox on the paths, map well filled, EXIT gate in frame.
+    // The Sluice Rows mid-run: tide coins gathered, crank in hand, key
+    // taken, mire hound on the corridors, map well filled, EXIT in frame.
     loadChamber(run, 1);
-    const apple = run.chamber.apples[0];
-    if (apple) walkRoute(run, apple);
-    if (run.chamber.shearsCell) walkRoute(run, run.chamber.shearsCell);
+    const coin = run.chamber.coins[0];
+    if (coin) walkRoute(run, coin);
+    if (run.chamber.crankCell) walkRoute(run, run.chamber.crankCell);
     walkRoute(run, run.chamber.keyCell);
-    const jar = run.chamber.sunJars[0];
-    if (jar && !jar.taken) walkRoute(run, jar);
+    const flask = run.chamber.oilFlasks[0];
+    if (flask && !flask.taken) walkRoute(run, flask);
     walkPartway(run, run.chamber.exit, 0.55);
-    // Ribbon on the path ahead, where the keeper will see it, not underfoot.
+    // Chalk on the corridor ahead, where the keeper will see it.
     const ahead = findRoute(run.chamber.maze, run.chamber.player.cell, run.chamber.exit);
-    toggleRibbon(run, ahead && ahead[3] ? ahead[3] : run.chamber.player.cell);
+    toggleChalk(run, ahead && ahead[3] ? ahead[3] : run.chamber.player.cell);
     run.chamber.player.invulnerable = 0;
-    say(run, 'Key in hand. A fox has your scent.', 99);
+    say(run, 'Key in hand. The hound has your scent.', 99);
     return run;
   }
 
-  if (name === 'autumn') {
-    // Autumn rows: two foxes, ribbons tied, wind gusts on the paths.
+  if (name === 'vault') {
+    // The Drowned Vault, late and low on oil: a long route through two
+    // coins and the key, chalk at the junctions, hounds closing in. The
+    // oil gauge is low because the walk really took that long.
     loadChamber(run, 2);
-    const apple = run.chamber.apples[0];
-    if (apple) walkRoute(run, apple);
+    const coin = run.chamber.coins[0];
+    if (coin) walkRoute(run, coin);
     walkPartway(run, run.chamber.keyCell, 0.55);
-    toggleRibbon(run, run.chamber.player.cell);
-    const jar = run.chamber.sunJars[0];
-    if (jar) walkRoute(run, jar);
-    walkPartway(run, run.chamber.keyCell, 0.5);
-    toggleRibbon(run, run.chamber.player.cell);
+    toggleChalk(run, run.chamber.player.cell);
+    walkRoute(run, run.chamber.keyCell);
+    const farCoin = run.chamber.coins.find((c) => !c.taken);
+    if (farCoin) walkRoute(run, farCoin);
+    walkPartway(run, run.chamber.exit, 0.45);
+    toggleChalk(run, run.chamber.player.cell);
     run.chamber.player.invulnerable = 0;
-    say(run, 'Two foxes in the autumn rows. Mind the daylight.', 99);
+    say(run, 'Two mire hounds. Mind the lantern oil.', 99);
     return run;
   }
 
   if (name === 'win') {
     for (let chamber = 0; chamber < 3; chamber += 1) {
-      const apple = run.chamber.apples[1];
-      if (apple) walkRoute(run, apple);
+      const coin = run.chamber.coins[1];
+      if (coin) walkRoute(run, coin);
       walkRoute(run, run.chamber.keyCell);
       walkRoute(run, run.chamber.exit);
       if (run.screen !== 'playing') break;
@@ -91,7 +95,7 @@ export function stageShot(name) {
     return run;
   }
 
-  // Default: the title over a fresh orchard.
+  // Default: the title over a fresh chamber.
   run.screen = 'title';
   return run;
 }

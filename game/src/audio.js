@@ -1,5 +1,5 @@
-// Synthesized sound: leaf rustle, brass, birdsong-ish chimes and a fox
-// yip, all from oscillators and filtered noise. No audio files.
+// Synthesized sound: wading splashes, brass, coin chimes and a hound
+// snarl, all from oscillators and filtered noise. No audio files.
 export function createAudio() {
   let ctx = null;
   let muted = false;
@@ -66,7 +66,7 @@ export function createAudio() {
         case 'step':
           rustle(0.07, 0.028);
           break;
-        case 'apple':
+        case 'coin':
           tone(1320, 0.12, 'triangle', 0.06);
           tone(1760, 0.16, 'triangle', 0.05, null, 0.05);
           break;
@@ -75,11 +75,11 @@ export function createAudio() {
           tone(1174, 0.2, 'triangle', 0.07, null, 0.09);
           tone(1568, 0.3, 'sine', 0.06, null, 0.18);
           break;
-        case 'sunJar':
+        case 'oilFlask':
           rustle(0.16, 0.07);
           tone(520, 0.22, 'sine', 0.05, 780, 0.05);
           break;
-        case 'shears':
+        case 'crank':
           tone(2400, 0.06, 'square', 0.03, 1400);
           rustle(0.18, 0.08, 0.04);
           break;
@@ -91,7 +91,7 @@ export function createAudio() {
           tone(392, 0.5, 'triangle', 0.06, 784);
           rustle(0.5, 0.08, 0.1);
           break;
-        case 'foxHit':
+        case 'houndHit':
           tone(880, 0.18, 'sawtooth', 0.05, 440);
           rustle(0.22, 0.09);
           break;

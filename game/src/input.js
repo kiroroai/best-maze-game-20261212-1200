@@ -1,6 +1,6 @@
-// Keyboard and mouse. Keys give a direction; a click on a mapped path
-// asks the world for a route; right-click ties or unties a red ribbon;
-// X snips the hedge ahead when the keeper carries shears.
+// Keyboard and mouse. Keys give a direction; a click on a mapped
+// corridor asks the world for a route; right-click chalks or wipes a
+// mark; X turns the crank when the keeper carries it.
 export function createInput(canvas, hooks) {
   const held = new Set();
   const directionKeys = {
@@ -20,8 +20,8 @@ export function createInput(canvas, hooks) {
     if (event.code === 'KeyP' || event.code === 'Escape') hooks.pause();
     if (event.code === 'KeyM') hooks.mute();
     if (event.code === 'KeyR') hooks.retry();
-    if (event.code === 'KeyC') hooks.ribbonAtPlayer();
-    if (event.code === 'KeyX') hooks.snipHedge();
+    if (event.code === 'KeyC') hooks.chalkAtPlayer();
+    if (event.code === 'KeyX') hooks.turnCrank();
   });
   window.addEventListener('keyup', (event) => held.delete(event.code));
   window.addEventListener('blur', () => held.clear());
@@ -38,7 +38,7 @@ export function createInput(canvas, hooks) {
   canvas.addEventListener('pointerdown', (event) => {
     hooks.unlockAudio();
     const point = canvasPoint(event);
-    if (event.button === 2) hooks.ribbonAt(point);
+    if (event.button === 2) hooks.chalkAt(point);
     else hooks.click(point);
   });
   canvas.addEventListener('contextmenu', (event) => event.preventDefault());
